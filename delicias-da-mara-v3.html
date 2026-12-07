@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#9f244d">
+  <meta name="description" content="Calculadora de preço por peso da Delícias da Mara">
+  <title>Delícias da Mara — Calculadora por peso</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23b86f28'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23e7aa58' stroke='%23f7cd88' stroke-width='2'/%3E%3Cpath d='M17 26c5-9 17-13 27-6M18 41c8 8 21 8 29-1' fill='none' stroke='%23c9853a' stroke-width='2' stroke-linecap='round' opacity='.65'/%3E%3Cg fill='%23711635'%3E%3Ccircle cx='23' cy='22' r='3'/%3E%3Ccircle cx='40' cy='20' r='2.5'/%3E%3Ccircle cx='33' cy='32' r='3.2'/%3E%3Ccircle cx='19' cy='38' r='2.4'/%3E%3Ccircle cx='44' cy='41' r='3'/%3E%3Ccircle cx='30' cy='47' r='2'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+    :root {
+      --vinho: #9f244d;
+      --vinho-escuro: #711635;
+      --rosa: #f8d7e2;
+      --creme: #fff8ed;
+      --dourado: #d48b29;
+      --tinta: #402b32;
+      --muted: #7a626a;
+      --branco: #ffffff;
+      --borda: rgba(113, 22, 53, 0.14);
+      --sombra: 0 22px 60px rgba(95, 28, 52, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--tinta);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(248, 215, 226, .78) 0 12%, transparent 28%),
+        radial-gradient(circle at 92% 88%, rgba(255, 214, 165, .55) 0 12%, transparent 30%),
+        var(--creme);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .page {
+      width: min(100%, 940px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 0 14px;
+    }
+
+    .brand-mark {
+      width: 64px;
+      height: 64px;
+      filter: drop-shadow(0 8px 15px rgba(113, 22, 53, .18));
+      flex: 0 0 auto;
+    }
+
+    .brand-copy { text-align: left; }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--vinho);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 5.8vw, 3.25rem);
+      line-height: .92;
+      font-style: italic;
+      white-space: nowrap;
+      letter-spacing: -0.055em;
+      text-shadow: 0 2px 0 rgba(255,255,255,.9);
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--dourado);
+      text-transform: uppercase;
+      letter-spacing: .24em;
+      font-size: .7rem;
+      font-weight: 800;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 28px;
+      background: rgba(255,255,255,.87);
+      box-shadow: var(--sombra);
+      backdrop-filter: blur(10px);
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+    }
+
+    .form-panel,
+    .result-panel {
+      padding: clamp(24px, 4vw, 40px);
+    }
+
+    .form-panel { background: rgba(255,255,255,.72); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--vinho);
+      font-size: .75rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--dourado);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      color: var(--vinho-escuro);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      line-height: 1.12;
+    }
+
+    .intro {
+      margin: 0 0 28px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .9rem;
+      font-weight: 750;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .prefix,
+    .suffix {
+      position: absolute;
+      z-index: 1;
+      color: var(--muted);
+      font-weight: 750;
+      pointer-events: none;
+    }
+
+    .prefix { left: 18px; }
+    .suffix { right: 18px; }
+
+    input {
+      width: 100%;
+      height: 54px;
+      border: 1.5px solid var(--borda);
+      border-radius: 15px;
+      outline: none;
+      background: var(--branco);
+      color: var(--tinta);
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+
+    input.with-prefix { padding: 0 18px 0 52px; }
+    input.with-suffix { padding: 0 58px 0 18px; }
+
+    input:focus {
+      border-color: var(--vinho);
+      box-shadow: 0 0 0 4px rgba(159, 36, 77, .1);
+    }
+
+    input[aria-invalid="true"] {
+      border-color: #c52f3f;
+      box-shadow: 0 0 0 4px rgba(197, 47, 63, .1);
+    }
+
+    .hint {
+      min-height: 18px;
+      margin: 7px 2px 0;
+      color: #aa2338;
+      font-size: .78rem;
+    }
+
+    .hint:empty { display: none; }
+
+    .calculate-btn {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 15px;
+      color: var(--branco);
+      background: linear-gradient(135deg, var(--vinho), var(--vinho-escuro));
+      box-shadow: 0 12px 24px rgba(113, 22, 53, .23);
+      cursor: pointer;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 850;
+      letter-spacing: .02em;
+      transition: transform .18s, box-shadow .18s, filter .18s;
+    }
+
+    .calculate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(113, 22, 53, .28);
+      filter: saturate(1.08);
+    }
+
+    .calculate-btn:active { transform: translateY(0); }
+    .calculate-btn:focus-visible { outline: 4px solid rgba(212, 139, 41, .35); outline-offset: 3px; }
+
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      color: var(--branco);
+      background:
+        radial-gradient(circle at 100% 0, rgba(255,255,255,.13), transparent 36%),
+        linear-gradient(150deg, #a92b55, var(--vinho-escuro));
+    }
+
+    .current-result {
+      padding-bottom: 26px;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+
+    .result-label {
+      margin: 0 0 12px;
+      color: rgba(255,255,255,.72);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .result-value {
+      margin: 0;
+      color: #fff7dc;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.7rem, 8vw, 4.9rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.045em;
+      overflow-wrap: anywhere;
+    }
+
+    .result-detail {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: rgba(255,255,255,.78);
+      font-size: .92rem;
+      line-height: 1.5;
+    }
+
+    .result-detail:empty { display: none; }
+
+    .history {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding-top: 25px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 13px;
+    }
+
+    .history h3 {
+      margin: 0;
+      font-size: .86rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .clear-btn {
+      border: 0;
+      padding: 6px;
+      color: rgba(255,255,255,.7);
+      background: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: .78rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .clear-btn:hover { color: white; }
+    .clear-btn[hidden] { display: none; }
+
+    .history-list {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      background: rgba(255,255,255,.08);
+      animation: appear .28s ease-out;
+    }
+
+    .history-item small {
+      display: block;
+      margin-top: 3px;
+      color: rgba(255,255,255,.6);
+      font-size: .72rem;
+    }
+
+    .history-item strong {
+      color: #fff4cd;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.18rem;
+      white-space: nowrap;
+    }
+
+    .empty-history {
+      margin: 4px 0 0;
+      color: rgba(255,255,255,.61);
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    .footnote {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      body { align-items: start; padding: 14px 12px; }
+      .calculator { grid-template-columns: 1fr; }
+      .brand { margin-bottom: 12px; }
+      .brand-mark { width: 54px; height: 54px; }
+      .brand p { letter-spacing: .16em; }
+      .form-panel { padding: 22px 20px; }
+      .result-panel { padding: 22px 20px; }
+      .current-result { padding-bottom: 20px; }
+      .history { padding-top: 20px; }
+      .card { border-radius: 23px; }
+    }
+
+    @media (max-width: 390px) {
+      .brand { gap: 10px; }
+      .brand-mark { width: 48px; height: 48px; }
+      .brand h1 { font-size: 1.7rem; }
+      .brand p { font-size: .58rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="brand" aria-label="Delícias da Mara">
+      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Bolacha caseira redonda">
+        <circle cx="32" cy="32" r="29" fill="#b86f28"/>
+        <circle cx="32" cy="32" r="25" fill="#e7aa58" stroke="#f7cd88" stroke-width="2"/>
+        <path d="M17 26c5-9 17-13 27-6M18 41c8 8 21 8 29-1" fill="none" stroke="#c9853a" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+        <g fill="#711635">
+          <circle cx="23" cy="22" r="3"/>
+          <circle cx="40" cy="20" r="2.5"/>
+          <circle cx="33" cy="32" r="3.2"/>
+          <circle cx="19" cy="38" r="2.4"/>
+          <circle cx="44" cy="41" r="3"/>
+          <circle cx="30" cy="47" r="2"/>
+        </g>
+      </svg>
+      <div class="brand-copy">
+        <h1>Delícias da Mara</h1>
+        <p>feito com carinho</p>
+      </div>
+    </header>
+
+    <section class="card calculator" aria-label="Calculadora de preço por peso">
+      <div class="form-panel">
+        <form id="priceForm" novalidate>
+          <div class="field">
+            <label for="priceKg">Preço por quilo</label>
+            <div class="input-wrap">
+              <span class="prefix">R$</span>
+              <input class="with-prefix" id="priceKg" name="priceKg" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 49,90" aria-describedby="priceError">
+            </div>
+            <p class="hint" id="priceError" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="weightGrams">Peso do produto</label>
+            <div class="input-wrap">
+              <input class="with-suffix" id="weightGrams" name="weightGrams" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 350" aria-describedby="weightError">
+              <span class="suffix">g</span>
+            </div>
+            <p class="hint" id="weightError" aria-live="polite"></p>
+          </div>
+
+          <button class="calculate-btn" type="submit">Calcular valor</button>
+        </form>
+      </div>
+
+      <aside class="result-panel">
+        <div class="current-result" aria-live="polite" aria-atomic="true">
+          <p class="result-label">Último cálculo</p>
+          <p class="result-value" id="resultValue">R$ 0,00</p>
+          <p class="result-detail" id="resultDetail"></p>
+        </div>
+
+        <div class="history">
+          <div class="history-head">
+            <h3>Histórico recente</h3>
+            <button class="clear-btn" id="clearHistory" type="button" hidden>Limpar</button>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+          <p class="empty-history" id="emptyHistory">Seus últimos cálculos aparecerão aqui.</p>
+        </div>
+      </aside>
+    </section>
+
+    <p class="footnote">O valor é calculado proporcionalmente: preço por kg × peso em gramas ÷ 1.000.</p>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const HISTORY_KEY = 'deliciasDaMaraHistory';
+      const MAX_HISTORY = 5;
+      const form = document.getElementById('priceForm');
+      const priceInput = document.getElementById('priceKg');
+      const weightInput = document.getElementById('weightGrams');
+      const priceError = document.getElementById('priceError');
+      const weightError = document.getElementById('weightError');
+      const resultValue = document.getElementById('resultValue');
+      const resultDetail = document.getElementById('resultDetail');
+      const historyList = document.getElementById('historyList');
+      const emptyHistory = document.getElementById('emptyHistory');
+      const clearButton = document.getElementById('clearHistory');
+
+      const money = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2
+      });
+
+      const decimal = new Intl.NumberFormat('pt-BR', {
+        maximumFractionDigits: 3
+      });
+
+      function parsePtNumber(value) {
+        const clean = String(value).trim().replace(/\s/g, '').replace(/R\$/gi, '');
+        if (!clean) return NaN;
+
+        const lastComma = clean.lastIndexOf(',');
+        const lastDot = clean.lastIndexOf('.');
+        let normalized = clean;
+
+        if (lastComma > lastDot) {
+          normalized = clean.replace(/\./g, '').replace(',', '.');
+        } else if (lastDot > lastComma && lastComma !== -1) {
+          normalized = clean.replace(/,/g, '');
+        } else if (lastComma !== -1) {
+          normalized = clean.replace(',', '.');
+        }
+
+        normalized = normalized.replace(/[^0-9.-]/g, '');
+        return Number(normalized);
+      }
+
+      function loadHistory() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
+          return Array.isArray(saved) ? saved.slice(0, MAX_HISTORY) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      let history = loadHistory();
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        } catch (_) {
+          // A calculadora continua funcionando mesmo se o armazenamento estiver indisponível.
+        }
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        emptyHistory.hidden = history.length > 0;
+        clearButton.hidden = history.length === 0;
+
+        history.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const description = document.createElement('span');
+          description.textContent = decimal.format(item.grams) + ' g a ' + money.format(item.price) + '/kg';
+
+          const timestamp = document.createElement('small');
+          timestamp.textContent = item.time || '';
+          description.appendChild(timestamp);
+
+          const value = document.createElement('strong');
+          value.textContent = money.format(item.total);
+
+          li.append(description, value);
+          historyList.appendChild(li);
+        });
+      }
+
+      function setError(input, errorElement, message) {
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        errorElement.textContent = message;
+      }
+
+      function validate(price, grams) {
+        let valid = true;
+        setError(priceInput, priceError, '');
+        setError(weightInput, weightError, '');
+
+        if (!Number.isFinite(price) || price <= 0) {
+          setError(priceInput, priceError, 'Informe um preço por quilo maior que zero.');
+          valid = false;
+        }
+
+        if (!Number.isFinite(grams) || grams <= 0) {
+          setError(weightInput, weightError, 'Informe um peso em gramas maior que zero.');
+          valid = false;
+        }
+
+        return valid;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const price = parsePtNumber(priceInput.value);
+        const grams = parsePtNumber(weightInput.value);
+        if (!validate(price, grams)) return;
+
+        const total = price * grams / 1000;
+        const now = new Date();
+        const time = now.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        resultValue.textContent = money.format(total);
+        resultDetail.textContent = decimal.format(grams) + ' g × ' + money.format(price) + ' por kg';
+
+        history.unshift({ price, grams, total, time });
+        history = history.slice(0, MAX_HISTORY);
+        saveHistory();
+        renderHistory();
+      });
+
+      clearButton.addEventListener('click', () => {
+        history = [];
+        saveHistory();
+        renderHistory();
+      });
+
+      priceInput.addEventListener('input', () => setError(priceInput, priceError, ''));
+      weightInput.addEventListener('input', () => setError(weightInput, weightError, ''));
+
+      renderHistory();
+
+      // Ao reabrir a página, mantém o último valor calculado em destaque.
+      if (history.length > 0) {
+        const last = history[0];
+        resultValue.textContent = money.format(last.total);
+        resultDetail.textContent = decimal.format(last.grams) + ' g × ' + money.format(last.price) + ' por kg';
+      }
+    })();
+  </script>
+</body>
+</html>
