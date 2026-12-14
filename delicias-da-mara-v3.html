@@ -610,5 +610,15 @@
       }
     })();
   </script>
+  <script>
+    // Habilita uso offline após a primeira visita via HTTPS.
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(error => {
+          console.warn('Modo offline indisponível:', error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
